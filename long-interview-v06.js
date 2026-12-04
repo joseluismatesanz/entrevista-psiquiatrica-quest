@@ -241,6 +241,11 @@
   }
 
   function updateRecordingUi() {
+    if (state.finishing) {
+      const status = $('recordingBlackoutStatus');
+      if (status) status.textContent = 'Finalizando entrevista · ' + state.processedBlocks.length + ' de ' + state.blockIndex + ' bloques transcritos.';
+      return;
+    }
     if (!state.active) return;
     const elapsed = (Date.now() - state.startedAt) / 1000;
     const safe = state.processedBlocks.length;
@@ -459,7 +464,8 @@
     state.processedBlocks.push(block);
     state.processedBlocks.sort((a, b) => a.index - b.index);
     state.failedBlocks.delete(index);
-    publishPartialTranscript();
+    const text = publishPartialTranscript();
+    window.FocvsRecovery.save(text, false, state.processedBlocks.map(item => item.index));
     startEvidenceExtraction(block);
   }
 
@@ -510,15 +516,18 @@
       const task = state.taskQueue.shift();
       state.inFlightBlocks += 1;
       updateRecordingUi();
+      const session = state.sessionAbortController;
       (async () => {
         try {
           const payload = await fetchBlock(task.blob, task.index);
+          if (state.sessionAbortController !== session) return task.resolve({ ok: false });
           storeProcessedBlock(payload, task.index);
           task.resolve({ ok: true });
         } catch (error) {
           task.resolve({ ok: false });
-          rememberBlockFailure(task.blob, task.index, error);
+          if (state.sessionAbortController === session) rememberBlockFailure(task.blob, task.index, error);
         } finally {
+          if (state.sessionAbortController !== session) return;
           state.inFlightBlocks = Math.max(0, state.inFlightBlocks - 1);
           state.pendingBlocks = Math.max(0, state.pendingBlocks - 1);
           updateRecordingUi();
@@ -733,6 +742,7 @@
     if (!visibleProcessedTranscript()) {
       throw new Error('La transcripción no contiene voz reconocida. Comprueba el micrófono antes de iniciar otra entrevista.');
     }
+    window.FocvsRecovery.save(visibleProcessedTranscript(), true, expectedIndexes);
     state.finalTranscript = aggregate.transcript;
     const verifiedBlocks = [...state.processedBlocks].sort((a, b) => a.index - b.index).map((block) => ({
       block_index: block.index,
@@ -767,6 +777,7 @@
     const actionTimer = $('analyzeCaseTimer');
     if (actionTimer) actionTimer.textContent = 'Transcripción lista · pulsa aquí para crear el informe';
     clearRecordingFocus({ transcriptionReady: true });
+    window.FocvsRecovery.show('Transcripción completada. Elige Envío / Borrar u Organización.', false);
     window.dispatchEvent(new CustomEvent('clinical-transcription-ready', {
       detail: { blockCount: state.processedBlocks.length },
     }));
@@ -784,7 +795,7 @@
     syncBlackoutStatus();
     try {
       if (state.rotationPromise) await state.rotationPromise;
-      if (state.recorder && state.recorder.state !== 'inactive') {
+      if (state.recorder) {
         const recorder = state.recorder;
         const parts = state.recorderParts;
         state.recorder = null;
@@ -792,6 +803,7 @@
         const index = ++state.blockIndex;
         const blob = await stopRecorderToBlob(recorder, parts);
         if (blob && !state.terminalError) enqueueBlock(blob, index);
+        else if (!blob) state.captureFailures.push({ index, message: 'El último bloque no entregó audio.' });
       }
       stopTracks();
       await window.ClinicalRequest.waitWithDeadline(settleAllBlocks(), {
@@ -814,6 +826,7 @@
         ? 'Transcripción parcial conservada. No se puede organizar hasta completar o sustituir manualmente la entrevista.'
         : 'El audio se ha descartado y no se ha generado una transcripción. Corrige el problema indicado antes de iniciar otra entrevista.';
       clearRecordingFocus({ transcriptionReady: false });
+      window.FocvsRecovery.show(error.message + preserved, true);
     } finally {
       await releaseWakeLock();
       state.finishing = false;
@@ -827,6 +840,7 @@
       if ($('recordingStatus')) $('recordingStatus').textContent = 'Este navegador no ofrece acceso al micrófono.';
       return;
     }
+    if (!window.FocvsRecovery.start()) return;
     resetState({ keepText: false });
     try {
       state.sessionAbortController = new AbortController();

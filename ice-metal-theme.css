@@ -94,3 +94,10 @@ textarea, .speaker-row, .report-editor { background: #fcfeff; border-color: #bdc
 @media print {
   .brand-mark img { animation: none; }
 }
+
+body.interview-recovery-only .app-shell > :not(#interviewRecovery) { display: none !important; }
+body.transcription-actions-only .app-shell > #interviewRecovery:not(.hidden) { display: block !important; }
+body.transcription-actions-only .app-shell { align-content: center; gap: 12px; }
+#interviewRecovery { width: min(100%, 420px); margin: 0 auto; }
+#interviewRecovery summary { cursor: pointer; }
+#recoveryText { width: 100%; }
