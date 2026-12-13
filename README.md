@@ -2,14 +2,18 @@
 
 Prototipo mobile-first para transformar entrevistas psiquiátricas en un borrador clínico estructurado con revisión profesional obligatoria.
 
-## Estado actual — V0.4
+## Estado histórico — V0.4
 
 La rama de trabajo incorpora dos capas:
 
 1. **Frontend local determinista**, usado para validar organización, estilo clínico y UX.
 2. **Backend V0.4 text-only** con OpenAI Responses API + Structured Outputs, todavía sin despliegue productivo.
 
-No hay grabación real en esta fase.
+No había grabación real en esa fase.
+
+## PR14 — validación experimental
+
+La rama experimental incorpora grabación y transcripción por bloques. Su funcionamiento, recuperación, privacidad y fidelidad clínica requieren validación antes del merge. No está autorizada para datos identificables ni para producción. La compilación no sustituye las pruebas de regresión.
 
 ## Plantilla clínica
 
@@ -56,7 +60,7 @@ La API key nunca debe ir al navegador ni al repositorio. Ver `docs/OPENAI_BACKEN
 - sin API keys;
 - sin persistencia deliberada de entrevistas;
 - `store:false` en Responses API;
-- sin audio real;
+- audio de prueba exclusivamente sintético en la rama experimental;
 - sin localStorage/IndexedDB para contenido clínico;
 - borrador siempre sujeto a validación médica.
 
