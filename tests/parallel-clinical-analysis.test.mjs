@@ -68,6 +68,7 @@ test("V0.6 paralelo: conserva compatibilidad con la fusión original de dos rama
     medications_current: [med("Sertralina", ["c-pat"])],
     diagnostic_judgment: {
       primary_diagnosis: "",
+      secondary_diagnoses: [],
       cie10_code: "",
       dsm5_code: "",
       provisional: true,
@@ -120,6 +121,7 @@ test("V0.6.1 paralelo: fusiona historia + episodio/MSE + diagnóstico/plan en el
     medications_current: [med("Sertralina", ["p-pat"])],
     diagnostic_judgment: {
       primary_diagnosis: "",
+      secondary_diagnoses: [],
       cie10_code: "",
       dsm5_code: "",
       provisional: true,
