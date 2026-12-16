@@ -57,6 +57,7 @@ function baseAssessment() {
     medications: { habitual: [], current: [] },
     diagnostic_judgment: {
       primary_diagnosis: "",
+      secondary_diagnoses: [],
       cie10_code: "",
       dsm5_code: "",
       provisional: true,
@@ -74,6 +75,7 @@ function baseAssessment() {
 function setDiagnosis(a, diagnosis, cie10, dsm5, differential = []) {
   a.diagnostic_judgment = {
     primary_diagnosis: diagnosis,
+    secondary_diagnoses: [],
     cie10_code: cie10,
     dsm5_code: dsm5,
     provisional: true,
