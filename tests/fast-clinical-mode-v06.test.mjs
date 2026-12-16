@@ -33,6 +33,7 @@ function assessment() {
     medications: { habitual: [], current: [] },
     diagnostic_judgment: {
       primary_diagnosis: "",
+      secondary_diagnoses: [],
       cie10_code: "",
       dsm5_code: "",
       provisional: true,
