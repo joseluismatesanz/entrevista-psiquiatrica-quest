@@ -25,8 +25,11 @@ test('organización larga: espera evidencia compactada y no conserva un preanál
   assert.match(gate, /ANALYSIS_PREFETCH_TIMEOUT_MS\s*=\s*295_000/);
   assert.match(gate, /controller\.abort/);
   assert.match(gate, /signal:\s*controller\.signal/);
-  assert.match(gate, /waitForPrefetchGrace\(pending, init\?\.signal\)/);
-  assert.match(gate, /PREFETCH_REUSE_GRACE_MS\s*=\s*1_500/);
+  assert.match(gate, /waitForSnapshot\(pending, init\?\.signal\)/);
+  assert.match(gate, /signal\.addEventListener\('abort', abort, \{ once: true \}\)/);
+  assert.match(gate, /if \(verifiedPrefetches\.has\(transcript\)\) return verifiedPrefetches\.get\(transcript\)/);
+  assert.match(gate, /if \(snapshot\.status >= 400\) verifiedPrefetches\.delete\(current\.transcript\)/);
+  assert.doesNotMatch(gate, /PREFETCH_REUSE_GRACE_MS|waitForPrefetchGrace/);
 });
 
 test('organización larga: la ruta compleja es única y las llamadas del modelo tienen límite propio', () => {
