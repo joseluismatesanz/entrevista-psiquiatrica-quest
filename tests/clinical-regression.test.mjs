@@ -108,7 +108,7 @@ test("Caso 1: motivo directo, tratamiento por líneas, NSSI no se convierte en i
     "supported",
     ["pat"]
   );
-  setDiagnosis(a, "Episodio depresivo moderado", "F32.1", "296.22");
+  setDiagnosis(a, "Episodio depresivo moderado", "F32.1", "F32.1");
 
   a.medications.habitual = [
     med({
@@ -140,7 +140,7 @@ test("Caso 1: motivo directo, tratamiento por líneas, NSSI no se convierte en i
   assert.match(report, /Sertralina 50 mg: 1 - 0 - 0/);
   assert.match(report, /Melatonina 3,8 mg: 0 - 0 - 1/);
   assert.doesNotMatch(report, /\nINTERVENCIÓN\n/);
-  assert.match(report, /JUICIO CLÍNICO: Episodio depresivo moderado\. CIE-10: F32\.1\. DSM-5-TR: 296\.22\./);
+  assert.match(report, /JUICIO CLÍNICO: Episodio depresivo moderado\. CIE-10: F32\.1\. DSM-5-TR \(CIE-10-MC\): F32\.1\./);
   assert.equal(assessment.sections.psq_guardia.text, "");
   assert.deepEqual(collectClinicalInvariantViolations(assessment), []);
 });
@@ -181,7 +181,7 @@ test("Caso 2: familia solo paciente, intervención explícita, contención en en
     a,
     "Psicosis no especificada",
     "F29",
-    "298.9",
+    "F29",
     ["Trastorno psicótico inducido por sustancias", "Recaída de trastorno psicótico primario"]
   );
 
@@ -233,7 +233,7 @@ test("Caso 2: familia solo paciente, intervención explícita, contención en en
   );
   assert.match(report, /Olanzapina 10 mg: 0 - 0 - 1/);
   assert.match(report, /Salbutamol 100 microgramos\/inhalación: 2 inhalaciones a demanda/);
-  assert.match(report, /JUICIO CLÍNICO: Psicosis no especificada\. CIE-10: F29\. DSM-5-TR: 298\.9\./);
+  assert.match(report, /JUICIO CLÍNICO: Psicosis no especificada\. CIE-10: F29\. DSM-5-TR \(CIE-10-MC\): F29\./);
   assert.match(report, /Diagnóstico diferencial: Trastorno psicótico inducido por sustancias; Recaída de trastorno psicótico primario/);
   assert.deepEqual(collectClinicalInvariantViolations(assessment), []);
 });
@@ -313,7 +313,7 @@ test("Backend OpenAI: usa Responses + Structured Outputs + store:false", async (
   );
   // Simula una identidad alucinada por el modelo: la transcripción no la respalda.
   a.sections.psq_guardia = section("MIR MAtesanz", "supported", []);
-  setDiagnosis(a, "Episodio depresivo moderado", "F32.1", "296.22");
+  setDiagnosis(a, "Episodio depresivo moderado", "F32.1", "F32.1");
 
   let captured;
   const client = {
