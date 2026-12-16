@@ -35,7 +35,7 @@ test('document exports inline headings and safe bold HTML without editor control
  const editor={querySelector:()=>block,querySelectorAll:()=>[block]};
  const document={getElementById:id=>id==='reportEditor'?editor:null,addEventListener(){}};
  const window={addEventListener(){}};
- vm.runInNewContext(readFileSync(new URL('../../report-v056.js',import.meta.url),'utf8'),{window,document,setTimeout});
+ vm.runInNewContext(readFileSync(new URL('../report-v056.js',import.meta.url),'utf8'),{window,document,setTimeout});
  assert.equal(window.getClinicalReportText(),'TRATAMIENTO REVISADO Duloxetina 60 mg: 1 - 0 - 0\n<texto>');
  assert.equal(window.getClinicalReportHtml(),'<p><strong>TRATAMIENTO REVISADO</strong> Duloxetina 60 mg: 1 - 0 - 0<br>&lt;texto&gt;</p>');
 });
