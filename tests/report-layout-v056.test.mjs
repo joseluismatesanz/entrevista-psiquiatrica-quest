@@ -50,6 +50,8 @@ test("V0.5.6 informe: la copia validada serializa solo títulos y contenido clí
   assert.match(reportJs, /function getClinicalReportText\(\)/);
   assert.match(reportJs, /block\.querySelector\('h3'\)/);
   assert.match(reportJs, /block\.querySelector\('\.report-section-text'\)/);
-  assert.match(reportJs, /navigator\.clipboard\.writeText\(getClinicalReportText\(\)\)/);
+  assert.match(reportJs, /const text = getClinicalReportText\(\)/);
+  assert.match(reportJs, /navigator\.clipboard\.writeText\(text\)/);
+  assert.match(reportJs, /navigator\.clipboard\.write\(\[new ClipboardItem/);
   assert.match(reportJs, /stopImmediatePropagation/);
 });
