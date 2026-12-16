@@ -13,7 +13,7 @@ const [client, gate, loader, index, api, server, fastParallel] = await Promise.a
 ]);
 
 test('organización: la petición tiene límite y siempre recupera el botón', () => {
-  assert.match(client, /ANALYSIS_TIMEOUT_MS\s*=\s*225_000/);
+  assert.match(client, /ANALYSIS_TIMEOUT_MS\s*=\s*310_000/);
   assert.match(client, /ClinicalRequest\.fetchWithDeadline/);
   assert.match(client, /label:\s*'La organización clínica'/);
   assert.match(client, /finally\s*\{[\s\S]*button\.disabled\s*=\s*Boolean\(state\.result\)/);
@@ -22,7 +22,7 @@ test('organización: la petición tiene límite y siempre recupera el botón', (
 
 test('organización larga: espera evidencia compactada y no conserva un preanálisis infinito', () => {
   assert.match(gate, /MAX_EVIDENCE_WAIT_MS\s*=\s*5_000/);
-  assert.match(gate, /ANALYSIS_PREFETCH_TIMEOUT_MS\s*=\s*210_000/);
+  assert.match(gate, /ANALYSIS_PREFETCH_TIMEOUT_MS\s*=\s*295_000/);
   assert.match(gate, /controller\.abort/);
   assert.match(gate, /signal:\s*controller\.signal/);
   assert.match(gate, /waitForPrefetchGrace\(pending, init\?\.signal\)/);
@@ -38,9 +38,9 @@ test('organización larga: la ruta compleja es única y las llamadas del modelo 
 });
 
 test('navegador: fuerza la carga de la recuperación de análisis', () => {
-  assert.match(loader, /backend-client\.js\?v=20261101-action-timers-3/);
-  assert.match(index, /loader\.js\?v=20261101-action-timers-3/);
-  assert.match(index, /long-interview-prefetch-gate-v061\.js\?v=20261031-foreground-recovery-1/);
+  assert.match(loader, /backend-client\.js\?v=20261107-long-single-flight-1/);
+  assert.match(index, /loader\.js\?v=20261107-long-single-flight-1/);
+  assert.match(index, /long-interview-prefetch-gate-v061\.js\?v=20261107-long-single-flight-1/);
 });
 
 test('organización: muestra un contador por segundo y conserva el tiempo final', () => {
